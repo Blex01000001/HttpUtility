@@ -20,14 +20,11 @@ namespace HttpUtility
             var builder = new ConfigurationBuilder()
                 .SetBasePath(Directory.GetCurrentDirectory())
                 .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
-
             IConfiguration configuration = builder.Build();
 
-            string accessToken = configuration["YouTubeApi:AccessToken"];
-
-            HttpClient httpClient = new HttpClient();
-            IYouTubeService youTubeService = new YouTubeApiService(httpClient, accessToken);
-
+            IHttpRequest youTubeService = new YouTubeApiService();
+            youTubeService.BaseUrl = "https://www.googleapis.com/youtube/v3/";
+            youTubeService.Token = configuration["YouTubeApi:AccessToken"];
 
             //// 查詢影片/頻道
             //var parameters = new Dictionary<string, string>
@@ -37,7 +34,7 @@ namespace HttpUtility
             //    { "type", "channel" },
             //    { "maxResults", "25" }
             //};
-            //var result = await youTubeService.GetAsync<VideoResponse>("search", parameters);
+            //var result = await youTubeService.GetAsync<SearchListResponse>("search", parameters);
 
             //// 查詢某一部影片的資訊
             //var parameters = new Dictionary<string, string>
@@ -90,12 +87,32 @@ namespace HttpUtility
             //        textOriginal = "nice~~~!"
             //    }
             //};
-            //var postResult = await youTubeService.PostAsync<CommentResponse, CommentRequest>(endpoint, commentBody, accessToken);
+            //var postResult = await youTubeService.PostAsync<CommentResponse>(endpoint, commentBody);
             //Console.WriteLine($"留言成功！留言 ID: {postResult.id}");
 
+            //// 修改評論
+            //string updateEndpoint = "https://www.googleapis.com/youtube/v3/comments?part=snippet";
+            //var updateBody = new EditCommentRequest
+            //{
+            //    id = "UgzcBaEoaVe1wd3rzNJ4AaABAg.9_QY0W4wBszAUFtdd7kOu6",
+            //    snippet = new EditCommentRequest.Snippet
+            //    {
+            //        textOriginal = "revised content!"
+            //    }
+            //};
+            //var updateResult = await youTubeService.PutAsync<EditCommentResponse>(updateEndpoint, updateBody);
+            //Console.WriteLine($"修改成功！新的內容: {updateResult.snippet.textOriginal}");
+
+            //// 刪除評論
+            //string commentIdToDelete = "UgzcBaEoaVe1wd3rzNJ4AaABAg.9_QY0W4wBszAUFtdd7kOu6";
+            //string deleteEndpoint = $"https://www.googleapis.com/youtube/v3/comments?id={commentIdToDelete}";
+            //await youTubeService.DeleteAsync(deleteEndpoint);
+            //Console.WriteLine($"評論已刪除 commentId: {commentIdToDelete}");
+
             //// 對某一部影片 按讚/倒讚
-            //string endpoint = "https://www.googleapis.com/youtube/v3/videos/rate?id=rTRogkQH1Gc&rating=dislike";
-            //await youTubeService.PostAsync(endpoint, accessToken);
+            //var input = new Dictionary<string, string> { };
+            //string endpoint = "https://www.googleapis.com/youtube/v3/videos/rate?id=bP0PIs4gNQM&rating=dislike";
+            //await youTubeService.PostAsync(endpoint, input);
             //Console.WriteLine("成功為影片按讚！");
 
             //// 創建播放清單
@@ -112,54 +129,48 @@ namespace HttpUtility
             //        privacyStatus = "public"
             //    }
             //};
-            //var postResult = await youTubeService.PostAsync<AddPlaylistResponse, AddPlaylistRequest>(endpoint, commentBody, accessToken);
+            //var postResult = await youTubeService.PostAsync<AddPlaylistResponse>(endpoint, commentBody);
             //Console.WriteLine($"創建成功！ ID: {postResult.id}");
 
-            //// 修改評論
-            //string updateEndpoint = "https://www.googleapis.com/youtube/v3/comments?part=snippet";
-
-            //var updateBody = new EditCommentRequest
-            //{
-            //    id = "UgzcBaEoaVe1wd3rzNJ4AaABAg.9_QY0W4wBszAU4oBZFbbXP",
-            //    snippet = new EditCommentRequest.Snippet
-            //    {
-            //        textOriginal = "修改後的內容6"
-            //    }
-            //};
-            //var updateResult = await youTubeService.PutAsync<EditCommentResponse, EditCommentRequest>(updateEndpoint, updateBody, accessToken);
-            //Console.WriteLine($"修改成功！新的內容: {updateResult.snippet.textOriginal}");
-
-            //// 刪除評論
-            //string commentIdToDelete = "UgzcBaEoaVe1wd3rzNJ4AaABAg.9_QY0W4wBszAU4oTnmhRdC";
-            //string deleteEndpoint = $"https://www.googleapis.com/youtube/v3/comments?id={commentIdToDelete}";
-            //await youTubeService.DeleteAsync(deleteEndpoint, accessToken);
-            //Console.WriteLine("評論已刪除");
-
             //// 刪除播放清單
-            //string playlistId = "PLFQ-9QsIzeWIQm4pwihjEApYJ62n2BJ6h";
+            //string playlistId = "PLFQ-9QsIzeWJj5DlTWy8wRJY8iNj8KLPu";
             //string endpoint = $"https://www.googleapis.com/youtube/v3/playlists?id={playlistId}";
-            //await youTubeService.DeleteAsync(endpoint, accessToken);
+            //await youTubeService.DeleteAsync(endpoint);
             //Console.WriteLine("播放清單已刪除！");
 
+
+
+
+
+
+
+
+
+
+
+
+
             //// 上傳影片
-            string updateEndpoint = "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status";
+            //string updateEndpoint = "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status";
 
-            var updateBody = new UploadVideoRequest
-            {
-                snippet = new UploadVideoRequest.Snippet
-                {
-                    title = "test title",
-                    description = "description",
-                    categoryId = "22"
-                },
-                status = new UploadVideoRequest.Status
-                {
-                    privacyStatus = "private"
-                }
-            };
-            var updateResult = await youTubeService.PutAsync<EditCommentResponse, EditCommentRequest>(updateEndpoint, updateBody, accessToken);
-            Console.WriteLine($"修改成功！新的內容: {updateResult.snippet.textOriginal}");
+            //var updateBody = new UploadVideoRequest
+            //{
+            //    snippet = new UploadVideoRequest.Snippet
+            //    {
+            //        title = "test title",
+            //        description = "description",
+            //        categoryId = "22"
+            //    },
+            //    status = new UploadVideoRequest.Status
+            //    {
+            //        privacyStatus = "public"
+            //    }
+            //};
+            //var updateResult = await youTubeService.PostAsync<UploadVideoRequest>(updateEndpoint, updateBody);
+            //string location = updateResult.Headers.Location.ToString();
+            //Console.WriteLine($"上傳網址 URL: {location}");
 
+            //var putresult = await youTubeService.PutAsync<>(location, );
 
 
 

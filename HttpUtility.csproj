@@ -116,6 +116,7 @@
     <Compile Include="Models\DTOs\VideoListResponse.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Service\IHttpRequest.cs" />
     <Compile Include="Service\IYouTubeService.cs" />
     <Compile Include="Service\SearchService.cs" />
     <Compile Include="Service\YouTubeApiService.cs" />
